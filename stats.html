@@ -42,6 +42,7 @@ button:disabled{opacity:.5;cursor:wait}#updated{color:var(--muted);font-size:14p
 <div class="stat"><div class="num" id="indexVisits">—</div><div class="lbl">زيارات الصفحة الرئيسية</div></div>
 <div class="stat"><div class="num" id="active">—</div><div class="lbl">بوثات اتزارت</div></div>
 <div class="stat"><div class="num" id="topBooth">—</div><div class="lbl">أكتر بوث زيارة</div></div>
+<div class="stat"><div class="num" id="organizerVisits">—</div><div class="lbl">زيارات كرت المنظمين</div></div>
 </div>
 <section><h2>أعلى البوثات زيارة</h2><div id="chart">جارٍ التحميل…</div></section>
 <section><h2>كل البوثات</h2><table><thead><tr><th>البوث</th><th>المشروع</th><th>الزيارات</th></tr></thead><tbody id="rows"></tbody></table></section>
@@ -63,12 +64,13 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 async function load(){
   const btn=document.getElementById("refresh");btn.disabled=true;
   document.getElementById("updated").textContent="جارٍ التحميل…";
-  const [indexVisits,...counts]=await Promise.all([getCount("index"),...KIOSKS.map(k=>getCount(k[0]))]);
+  const [indexVisits,organizerVisits,...counts]=await Promise.all([getCount("index"),getCount("aj"),...KIOSKS.map(k=>getCount(k[0]))]);
   const rows=KIOSKS.map((k,i)=>({id:k[0],name:k[1],visits:counts[i]}))
     .sort((a,b)=>((b.visits||0)-(a.visits||0))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
   const total=rows.reduce((s,r)=>s+(r.visits||0),0);
   document.getElementById("total").textContent=total;
   document.getElementById("indexVisits").textContent=indexVisits===null?"—":indexVisits;
+  document.getElementById("organizerVisits").textContent=organizerVisits===null?"—":organizerVisits;
   document.getElementById("active").textContent=rows.filter(r=>(r.visits||0)>0).length+" / "+rows.length;
   const top=rows[0];
   document.getElementById("topBooth").textContent=top&&(top.visits||0)>0?top.id.toUpperCase():"—";
