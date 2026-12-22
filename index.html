@@ -25,8 +25,9 @@ body{
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
 a{color:inherit}
-.wrap{max-width:560px;margin:0 auto;padding:0 20px 40px}
-.sadu{height:26px;margin:14px -20px 0;
+:root{--page-pad:20px}
+.wrap{width:100%;max-width:none;margin:0;padding:0 var(--page-pad) 40px}
+.sadu{height:26px;margin:14px calc(-1 * var(--page-pad)) 0;
   background:
    repeating-linear-gradient(45deg,var(--green) 0 6px,transparent 6px 12px),
    repeating-linear-gradient(-45deg,var(--gold) 0 6px,transparent 6px 12px),
@@ -34,7 +35,7 @@ a{color:inherit}
   background-size:24px 26px,24px 26px,100% 100%;
   border-top:3px solid var(--cream);border-bottom:3px solid var(--cream);
   opacity:.95}
-.sadu.bottom{margin:34px -20px 0}
+.sadu.bottom{margin:34px calc(-1 * var(--page-pad)) 0}
 .brand{text-align:center;padding:26px 0 6px}
 .diamond{width:16px;height:16px;margin:0 auto;background:var(--green);
   transform:rotate(45deg);border:3px solid var(--gold);box-shadow:inset 0 0 0 3px var(--red)}
@@ -98,10 +99,12 @@ a{color:inherit}
 }
 
 /* heritage elements + animation */
-body{overflow-x:hidden}
+html,body{overflow-x:clip}
 .wrap{position:relative;z-index:1}
 .sadu{height:34px;background:var(--img-strip) repeat-x left center/auto 34px var(--cream);
   animation:saduSlide 90s linear infinite}
+.sadu.top{position:sticky;top:0;z-index:1000;margin-top:0;
+  box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .sadu.bottom{animation-direction:reverse}
 @keyframes saduSlide{from{background-position:0 center}to{background-position:-1100px center}}
 .heritage{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -154,23 +157,24 @@ body{overflow-x:hidden}
 
 /* tablet + full-screen desktop/laptop */
 @media(min-width:768px){
-  .wrap{max-width:880px;padding:0 32px 56px}
-  .sadu{margin-inline:-32px}
-  .grid{grid-template-columns:repeat(4,1fr);gap:16px}
+  :root{--page-pad:32px}
+  .wrap{max-width:none;padding:0 var(--page-pad) 56px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
   .search{max-width:640px;margin-inline:auto;display:block}
   .kiosk-card{max-width:620px;margin-inline:auto}
   .buttons{max-width:600px;margin-inline:auto}
   .chooser{max-width:600px;margin-inline:auto}
 }
 @media(min-width:1024px){
-  .wrap{max-width:1280px;padding:0 48px 64px}
-  .sadu{height:40px;margin-inline:-48px;background-size:auto 40px}
+  :root{--page-pad:48px}
+  .wrap{max-width:none;padding:0 var(--page-pad) 64px}
+  .sadu{height:40px;background-size:auto 40px}
   .brand{padding:42px 0 8px}
   .brand h1{font-size:96px}
   .place{font-size:16px}
   .intro{font-size:20px;margin:24px 0}
   .search{max-width:720px;min-height:60px;font-size:18px}
-  .grid{grid-template-columns:repeat(5,1fr);gap:18px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
   .tile{min-height:196px;padding:22px 14px 16px;border-radius:20px}
   .tile img,.tile .initial{width:88px;height:88px}
   .tile .initial{font-size:36px}
@@ -191,7 +195,9 @@ body{overflow-x:hidden}
   .foot-icons img{width:52px;height:52px}
 }
 @media(min-width:1600px){
-  .wrap{max-width:1440px}
+  :root{--page-pad:64px}
+  .wrap{max-width:none}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
   .h-frond{width:500px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -209,7 +215,7 @@ body{overflow-x:hidden}
   <img class="h-dallah" src="data:image/png;base64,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" alt="">
 </div>
 <div class="wrap">
-  <div class="sadu" aria-hidden="true"></div>
+  <div class="sadu top" aria-hidden="true"></div>
   <header class="brand">
     <div class="diamond" aria-hidden="true"></div>
     <h1 dir="ltr">aj district</h1>
