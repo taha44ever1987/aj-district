@@ -213,6 +213,35 @@ body.band-visible .h-palm{bottom:calc(var(--band-h) + var(--ribbon-h) + 8px)}
 @media(min-width:1024px){
   .brand-logo img{width:min(680px,58vw);padding:0;border-radius:0}
 }
+
+/* interactive flip cards */
+.tile{perspective:900px;background:transparent;padding:0;overflow:visible}
+.flip-inner{position:relative;display:block;width:100%;height:100%;min-height:150px;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.25,1)}
+.flip-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:16px;padding:14px 10px 12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.flip-front{background:var(--cream);color:var(--ink)}
+.flip-back{background:linear-gradient(160deg,#c22a30,var(--red-deep));color:var(--cream);transform:rotateY(180deg);border:2px solid var(--gold);box-shadow:inset 0 0 0 4px rgba(247,236,215,.18),0 14px 28px rgba(0,0,0,.3);justify-content:center;text-align:center}
+.flip-back{gap:4px;padding:10px 8px}.flip-back img,.flip-back .initial{width:44px;height:44px;flex:0 0 auto;border:2px solid var(--gold)}
+.flip-back .bname{font-weight:700;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.flip-back .bact{font-size:13px;opacity:.92;line-height:1.35}
+.flip-back .bnum{font-size:13px;letter-spacing:.12em;font-weight:700;direction:ltr;color:var(--gold)}
+.flip-back .bhint{font-size:11px;opacity:.85}
+@media(hover:hover) and (pointer:fine){.tile:hover .flip-inner,.tile:focus-visible .flip-inner{transform:rotateY(180deg)}}
+.tile.is-flipped .flip-inner{transform:rotateY(180deg)}
+.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:16px}
+.logo-flip{perspective:1000px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.logo-flip .flip-inner{min-height:0}
+.logo-flip .flip-face{border-radius:50%;padding:6px;justify-content:center}
+.logo-flip .flip-front{background:var(--cream)}
+.logo-flip .flip-back{padding:18px 14px;gap:4px}
+.logo-flip .flip-back img,.logo-flip .flip-back .initial{width:54px;height:54px}
+.logo-flip .flip-back .bname{font-size:17px}
+.logo-flip .flip-back .bact{font-size:13px}
+@media(hover:hover) and (pointer:fine){.logo-flip:hover .flip-inner{transform:rotateY(180deg)}}
+.logo-flip.is-flipped .flip-inner{transform:rotateY(180deg)}
+.logo-flip:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+@media(min-width:1024px){.flip-inner{min-height:196px}.flip-face{border-radius:20px;padding:22px 14px 16px}.logo-flip .flip-inner{min-height:0}}
+@media(prefers-reduced-motion:reduce){.tile:hover .flip-inner,.tile:focus-visible .flip-inner,.tile.is-flipped .flip-inner,.logo-flip:hover .flip-inner,.logo-flip.is-flipped .flip-inner{transform:none!important}}
+
 .gold-dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999}
 @media(prefers-reduced-motion:reduce){
   .gold-dust{display:none}
@@ -282,7 +311,13 @@ function renderKiosk(k){
       '<span class="handle">@'+esc(k.sc)+'</span></span></a>';
   }
   return '<section class="kiosk-card">'+
-    '<div class="logo-ring">'+logoHtml(k)+'</div>'+
+    '<div class="logo-ring logo-flip" tabindex="0" role="button" aria-pressed="false" aria-label="اقلب الكرت: '+esc(k.name)+'"><span class="flip-inner">'+
+      '<span class="flip-face flip-front">'+logoHtml(k)+'</span>'+
+      '<span class="flip-face flip-back">'+logoHtml(k)+
+        '<span class="bname">'+esc(k.name)+'</span>'+
+        (k.activity ? '<span class="bact">'+esc(k.activity)+'</span>' : '')+
+        (k.k==="aj" ? '<span class="bnum">AJ DISTRICT</span>' : '<span class="bnum">KIOSK# '+esc(kioskLabel(k))+'</span>')+
+      '</span></span></div>'+
     '<h2 class="project">'+esc(k.name)+'</h2>'+
     (k.activity ? '<p class="activity">'+esc(k.activity)+'</p>' : '')+
     (k.k==="aj" ? '' : '<div class="kiosk-badge"><span class="num">'+esc(kioskLabel(k))+'</span><span class="lbl">KIOSK#</span></div>')+
@@ -306,9 +341,15 @@ function renderIndex(){
   document.title = "AJ District — Kiosks";
   var tiles = KIOSKS.filter(function(k){return k.k!=="aj";}).map(function(k){
     var search = (k.name+" "+k.k+" "+(k.ig||"")+" "+(k.tt||"")).toLowerCase();
-    return '<a class="tile" href="?kiosk='+esc(k.k)+'" data-search="'+esc(search)+'">'+
-      logoHtml(k)+'<span class="tname">'+esc(k.name)+'</span>'+
-      '<span class="tnum">KIOSK# '+esc(kioskLabel(k))+'</span></a>';
+    return '<a class="tile" href="?kiosk='+esc(k.k)+'" data-search="'+esc(search)+'" aria-label="'+esc(k.name)+' — KIOSK# '+esc(kioskLabel(k))+'"><span class="flip-inner">'+
+      '<span class="flip-face flip-front">'+logoHtml(k)+'<span class="tname">'+esc(k.name)+'</span>'+
+      '<span class="tnum">KIOSK# '+esc(kioskLabel(k))+'</span></span>'+
+      '<span class="flip-face flip-back">'+logoHtml(k)+
+      '<span class="bname">'+esc(k.name)+'</span>'+
+      (k.activity ? '<span class="bact">'+esc(k.activity)+'</span>' : '')+
+      '<span class="bnum">KIOSK# '+esc(kioskLabel(k))+'</span>'+
+      '<span class="bhint">اضغط مرة تانية للفتح</span></span>'+
+      '</span></a>';
   }).join("");
   return '<p class="intro">أكشاك المشاريع المشاركة — اضغط على أي مشروع عشان توصل لحساباته</p>'+
     '<input class="search" id="q" type="search" placeholder="ابحث باسم المشروع أو رقم الكشك…" aria-label="بحث">'+
@@ -327,6 +368,33 @@ function countVisit(id){
   }catch(e){}
 }
 
+
+function bindFlips(){
+  var logo = document.querySelector(".logo-flip");
+  if(logo){
+    var toggleLogo = function(){
+      var on = logo.classList.toggle("is-flipped");
+      logo.setAttribute("aria-pressed", on ? "true" : "false");
+    };
+    logo.addEventListener("click", toggleLogo);
+    logo.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleLogo(); }
+    });
+  }
+  if(window.matchMedia && window.matchMedia("(hover: none)").matches){
+    document.querySelectorAll("#grid .tile").forEach(function(t){
+      t.addEventListener("click", function(e){
+        if(!t.classList.contains("is-flipped")){
+          e.preventDefault();
+          document.querySelectorAll("#grid .tile.is-flipped").forEach(function(x){ x.classList.remove("is-flipped"); });
+          t.classList.add("is-flipped");
+          setTimeout(function(){ t.classList.remove("is-flipped"); }, 3200);
+        }
+      });
+    });
+  }
+}
+
 function route(){
   var params = new URLSearchParams(window.location.search);
   var raw = params.get("kiosk");
@@ -335,7 +403,7 @@ function route(){
     raw = h.get("kiosk");
   }
   var app = document.getElementById("app");
-  if(!raw){ app.innerHTML = renderIndex(); bindSearch(); countVisit("index"); return; }
+  if(!raw){ app.innerHTML = renderIndex(); bindSearch(); bindFlips(); countVisit("index"); return; }
   var key = String(raw).trim().toLowerCase().replace(/^0+(?=\d)/,"");
   if(key === "44" || key === "13"){
     app.innerHTML = renderChooser(KIOSKS.filter(function(k){return k.booth===Number(key);}));
@@ -343,7 +411,7 @@ function route(){
   }
   var k = null;
   KIOSKS.forEach(function(x){ if(x.k === key) k = x; });
-  if(k){ app.innerHTML = renderKiosk(k); countVisit(k.k); return; }
+  if(k){ app.innerHTML = renderKiosk(k); bindFlips(); countVisit(k.k); return; }
   app.innerHTML = '<div class="notfound"><p>ما لقينا كشك برقم '+esc(raw)+'</p>'+
     '<a class="all-link" href="?">شوف كل الأكشاك · All kiosks</a></div>';
 }
